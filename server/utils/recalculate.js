@@ -24,23 +24,34 @@ export const recalculateInvestment = async (investmentId, session = null) => {
     );
 
     // ----- Principal Return Calculation -----
-    let principalReturn = round2(investment.lockedPrincipalProfit || 0);
+    // lockedPrincipalProfit freezes accrual earned before a principal cut.
+    // Never stack a full inclusive-from-start accrual on top of that freeze —
+    // that is what made profit jump after disbursements.
+    const lockedProfit = round2(investment.lockedPrincipalProfit || 0);
     const lockedAt = investment.lastPrincipalAdjustmentDate
-      ? moment(investment.lastPrincipalAdjustmentDate)
+      ? moment(investment.lastPrincipalAdjustmentDate).startOf("day")
       : null;
-    const effectiveStartDate = lockedAt || moment(investment.startDate);
 
-    // Inclusive from mandate start (matches quarter length). After a principal lock,
-    // count exclusive of the lock day — that day's accrual is already in lockedPrincipalProfit.
-    const activeDaysSinceAdjustment = lockedAt
-      ? Math.max(
-          0,
-          calculationEndDate
-            .clone()
-            .startOf("day")
-            .diff(effectiveStartDate.clone().startOf("day"), "days"),
-        )
-      : inclusiveDayCount(effectiveStartDate, calculationEndDate);
+    let principalReturn = lockedProfit;
+    let activeDaysSinceAdjustment = 0;
+
+    if (lockedAt && lockedAt.isValid()) {
+      // Post-lock days only (exclusive of lock day — already in lockedProfit).
+      activeDaysSinceAdjustment = Math.max(
+        0,
+        calculationEndDate.clone().startOf("day").diff(lockedAt, "days"),
+      );
+    } else if (lockedProfit > 0) {
+      // Orphan freeze (profit locked, date missing): keep freeze only; do not
+      // re-accrue from startDate on the reduced principal.
+      activeDaysSinceAdjustment = 0;
+    } else {
+      activeDaysSinceAdjustment = inclusiveDayCount(
+        investment.startDate,
+        calculationEndDate,
+      );
+      principalReturn = 0;
+    }
 
     if (activeDaysSinceAdjustment > 0 && investment.principal > 0) {
       const principalDailyReturn = calculateDailyRate(

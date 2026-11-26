@@ -37,6 +37,10 @@ import {
   OFFICE_PHONE_LOCAL,
   OFFICE_PHONE_TEL,
 } from "@/lib/contact";
+import {
+  MANDATE_AGREEMENT_POINTS,
+  allMandatePointsAccepted,
+} from "@/lib/mandateAgreement";
 
 export default function ChangePasswordPage() {
   const router = useRouter();
@@ -453,6 +457,67 @@ export default function ChangePasswordPage() {
                       />
                     </div>
                   </div>
+                </div>
+
+                {/* Mandate & Fiduciary Agreement status */}
+                <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                        Mandate &amp; Fiduciary Agreement
+                      </h3>
+                      <p className="text-[11px] text-slate-500 mt-1">
+                        Record of the three governance points you acknowledged during onboarding.
+                      </p>
+                    </div>
+                    {userInfo?.agreedToTerms ||
+                    allMandatePointsAccepted(userInfo?.mandateAgreementPoints) ? (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
+                        <CheckCircle2 className="w-3 h-3" />
+                        Accepted
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+                        <AlertCircle className="w-3 h-3" />
+                        Pending
+                      </span>
+                    )}
+                  </div>
+
+                  <ul className="space-y-2">
+                    {MANDATE_AGREEMENT_POINTS.map((point) => {
+                      const accepted =
+                        Boolean(userInfo?.mandateAgreementPoints?.[point.key]) ||
+                        Boolean(userInfo?.agreedToTerms);
+                      return (
+                        <li
+                          key={point.key}
+                          className="flex items-start gap-2 text-xs text-slate-700 bg-white border border-slate-200 rounded-xl px-3 py-2.5"
+                        >
+                          {accepted ? (
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                          ) : (
+                            <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
+                          )}
+                          <div className="min-w-0">
+                            <p className="font-semibold text-slate-800">{point.title}</p>
+                            <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
+                              {accepted ? "Acknowledged" : "Not yet acknowledged"}
+                            </p>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+
+                  {userInfo?.agreedToTermsAt && (
+                    <p className="text-[11px] text-slate-500">
+                      Accepted on{" "}
+                      <span className="font-semibold text-slate-700">
+                        {new Date(userInfo.agreedToTermsAt).toLocaleString()}
+                      </span>
+                    </p>
+                  )}
                 </div>
 
                 {/* Submit button */}

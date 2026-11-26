@@ -4,11 +4,14 @@ function getEmailConfig() {
   const host = process.env.EMAIL_HOST || "smtp.gmail.com";
   const port = Number(process.env.EMAIL_PORT || 587);
   const user = process.env.EMAIL_USERNAME || process.env.EMAIL_USER;
-  const pass = process.env.EMAIL_PASSWORD || process.env.EMAIL_PASS;
+  // Gmail app passwords are often pasted with spaces; SMTP accepts either form.
+  const rawPass = process.env.EMAIL_PASSWORD || process.env.EMAIL_PASS || "";
+  const pass = rawPass.replace(/\s+/g, "");
   const from =
     process.env.EMAIL_FROM ||
-    process.env.EMAIL_USERNAME ||
-    "Lynchpin Global <noreply@lynchpinglobal.com>";
+    (user
+      ? `Lynchpin Global <${user}>`
+      : "Lynchpin Global <noreply@lynchpinglobal.com>");
 
   return { host, port, user, pass, from };
 }

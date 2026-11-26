@@ -125,8 +125,13 @@ export async function updateWithdrawalAction(id: string, data: any) {
     }
 
     const runUpdate = async (session: any = null) => {
+      const approvedDate = isApprovedStatus(nextStatus)
+        ? data.approvedDate ?? oldDoc.approvedDate
+        : undefined;
       if (delta !== 0 && investment) {
-        await applyPrincipalChange(investment, delta, session);
+        await applyPrincipalChange(investment, delta, session, {
+          asOf: approvedDate || new Date(),
+        });
       }
       const working = session
         ? await Withdrawal.findById(id).session(session)
@@ -138,9 +143,7 @@ export async function updateWithdrawalAction(id: string, data: any) {
         status: nextStatus,
         amount: nextAmount,
         deductedAmount: shouldBeDeducted,
-        approvedDate: isApprovedStatus(nextStatus)
-          ? data.approvedDate ?? working.approvedDate
-          : undefined,
+        approvedDate,
       });
       if (investment) working.investment = investment._id;
       return working.save(session ? { session } : undefined);

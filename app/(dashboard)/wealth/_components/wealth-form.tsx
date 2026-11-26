@@ -230,16 +230,16 @@ const WealthForm: React.FC = () => {
             <Col xs={24} sm={12}>
               <Form.Item
                 name="guaranteedRate"
-                label="Contractual Terms (%)"
+                label="Minimum Return (%)"
                 rules={[
                   {
                     required: true,
-                    message: "Please select a guaranteed rate",
+                    message: "Please enter minimum return",
                   },
                 ]}
               >
                 <InputNumber
-                  placeholder="Enter guaranteed rate"
+                  placeholder="Enter minimum return"
                   style={{ width: "100%" }}
                 />
               </Form.Item>

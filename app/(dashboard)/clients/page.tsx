@@ -18,6 +18,10 @@ import {
 import { useGetAllInvestmentsQuery } from "@/services/investment";
 import { formatPriceGHS } from "@/lib/helper";
 import {
+  MANDATE_AGREEMENT_POINTS,
+  allMandatePointsAccepted,
+} from "@/lib/mandateAgreement";
+import {
   Search,
   Plus,
   Users,
@@ -29,6 +33,8 @@ import {
   ShieldCheck,
   Calendar,
   FolderArchive,
+  CheckCircle2,
+  AlertCircle,
 } from "lucide-react";
 import {
   MailOutlined as Mail,
@@ -1183,6 +1189,58 @@ export default function ClientsPage() {
                 <span className="text-slate-500">Role</span>
                 <span className="font-semibold text-slate-800 capitalize">{selectedClient.role}</span>
               </div>
+            </div>
+
+            {/* Mandate & Fiduciary Agreement */}
+            <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  Mandate &amp; Fiduciary Agreement
+                </h4>
+                {selectedClient.agreedToTerms ||
+                allMandatePointsAccepted(selectedClient.mandateAgreementPoints) ? (
+                  <Tag color="success" className="font-bold m-0">
+                    Accepted
+                  </Tag>
+                ) : (
+                  <Tag color="warning" className="font-bold m-0">
+                    Pending
+                  </Tag>
+                )}
+              </div>
+              <ul className="space-y-2">
+                {MANDATE_AGREEMENT_POINTS.map((point) => {
+                  const accepted =
+                    Boolean(selectedClient.mandateAgreementPoints?.[point.key]) ||
+                    Boolean(selectedClient.agreedToTerms);
+                  return (
+                    <li
+                      key={point.key}
+                      className="flex items-start gap-2 text-xs text-slate-700 border border-slate-100 rounded-lg px-3 py-2"
+                    >
+                      {accepted ? (
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                      ) : (
+                        <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
+                      )}
+                      <div>
+                        <p className="font-semibold text-slate-800">{point.title}</p>
+                        <p className="text-[11px] text-slate-500">
+                          {accepted ? "Acknowledged" : "Not acknowledged"}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+              {selectedClient.agreedToTermsAt && (
+                <p className="text-[11px] text-slate-500">
+                  Accepted on{" "}
+                  <span className="font-semibold text-slate-700">
+                    {moment(selectedClient.agreedToTermsAt).format("DD MMM YYYY, HH:mm")}
+                  </span>
+                </p>
+              )}
             </div>
 
             {/* Portfolio Summary */}

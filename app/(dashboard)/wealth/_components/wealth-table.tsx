@@ -411,7 +411,7 @@ const WealthTable = ({
                   Mandate Contribution
                 </TableHead>
                 <TableHead className="font-bold text-slate-700 text-xs py-3.5 text-right">
-                  Contractual Terms
+                  Minimum Return
                 </TableHead>
                 <TableHead className="font-bold text-slate-700 text-xs py-3.5 text-right">
                   Performance Bonus
@@ -674,16 +674,16 @@ const WealthTable = ({
             <Col xs={24} sm={12}>
               <Form.Item
                 name="guaranteedRate"
-                label="Contractual Terms (%)"
+                label="Minimum Return (%)"
                 rules={[
                   {
                     required: true,
-                    message: "Please enter contractual terms",
+                    message: "Please enter minimum return",
                   },
                 ]}
               >
                 <InputNumber
-                  placeholder="Enter contractual terms"
+                  placeholder="Enter minimum return"
                   style={{ width: "100%" }}
                 />
               </Form.Item>

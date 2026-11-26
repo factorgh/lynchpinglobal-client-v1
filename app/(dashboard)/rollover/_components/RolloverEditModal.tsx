@@ -222,7 +222,7 @@ export const RolloverEditModal: React.FC<RolloverEditModalProps> = ({
           <Form.Item
             label={
               <span className="text-xs font-semibold text-slate-700">
-                Guaranteed Rate (%)
+                Minimum Return (%)
               </span>
             }
             name="guaranteedRate"

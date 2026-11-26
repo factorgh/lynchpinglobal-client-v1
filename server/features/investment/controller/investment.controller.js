@@ -21,7 +21,7 @@ import {
 const MANDATE_FIELDS = {
   name: "Mandate Name",
   principal: "Principal (GHS)",
-  guaranteedRate: "Contractual Rate (%)",
+  guaranteedRate: "Minimum Return (%)",
   managementFeeRate: "Service Fee Rate (%)",
   operationalCost: "Operational Charges (GHS)",
   performanceYield: "Performance Bonus (GHS)",

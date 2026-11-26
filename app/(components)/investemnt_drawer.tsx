@@ -540,8 +540,8 @@ const InvestmentDetailDrawer = ({
             <Descriptions.Item label="Accrued Earnings (GHS)">
               {formatPriceGHS(investment?.principalAccruedReturn)}
             </Descriptions.Item>
-            <Descriptions.Item label="Contractual Terms (%)">
-              {investment?.guaranteedRate}% (Contractual Terms)
+            <Descriptions.Item label="Minimum Return (%)">
+              {investment?.guaranteedRate}% (Minimum Return)
             </Descriptions.Item>
             <Descriptions.Item label="Additional Earnings (GHS)">
               {formatPriceGHS(investment?.addOnAccruedReturn)}

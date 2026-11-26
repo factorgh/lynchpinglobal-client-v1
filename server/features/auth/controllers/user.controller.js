@@ -67,7 +67,8 @@ export const updateMe = catchAsync(async (req, res, next) => {
     "phone",
     "photo",
     "agreedToTerms",
-    "agreedToTermsAt"
+    "agreedToTermsAt",
+    "mandateAgreementPoints"
   );
   if (typeof filteredBody.name === "string") filteredBody.name = filteredBody.name.trim();
   if (typeof filteredBody.displayName === "string")
@@ -76,6 +77,26 @@ export const updateMe = catchAsync(async (req, res, next) => {
     filteredBody.email = filteredBody.email.trim().toLowerCase();
   if (filteredBody.name === "") delete filteredBody.name;
   if (filteredBody.email === "") delete filteredBody.email;
+  if (filteredBody.mandateAgreementPoints) {
+    const points = filteredBody.mandateAgreementPoints;
+    filteredBody.mandateAgreementPoints = {
+      capitalProtection: Boolean(points.capitalProtection),
+      quarterlyCompounding: Boolean(points.quarterlyCompounding),
+      disbursements: Boolean(points.disbursements),
+    };
+    const allAccepted =
+      filteredBody.mandateAgreementPoints.capitalProtection &&
+      filteredBody.mandateAgreementPoints.quarterlyCompounding &&
+      filteredBody.mandateAgreementPoints.disbursements;
+    if (filteredBody.agreedToTerms === true && !allAccepted) {
+      return next(
+        new AppError(
+          "Please acknowledge all three Mandate & Fiduciary Agreement points.",
+          400,
+        ),
+      );
+    }
+  }
 
   const before = await User.findById(req.user._id).lean();
   if (!before) return next(new AppError("User not found", 404));

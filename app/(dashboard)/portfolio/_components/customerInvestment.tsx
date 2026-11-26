@@ -542,7 +542,7 @@ const CustomerInvestment: React.FC = () => {
               <Descriptions.Item label="Mandate Contribution (GHS)">
                 {formatPriceGHS(selectedInvestment.principal)}
               </Descriptions.Item>
-              <Descriptions.Item label="Contractual Terms (%)">
+              <Descriptions.Item label="Minimum Return (%)">
                 {toTwoDecimalPlaces(selectedInvestment.guaranteedRate)}%
               </Descriptions.Item>
               <Descriptions.Item label="Performance Bonus (GHS)">

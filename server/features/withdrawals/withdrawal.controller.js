@@ -195,7 +195,12 @@ export const createWithdrawal = catchAsync(async (req, res, next) => {
     const doc = Array.isArray(created) ? created[0] : created;
     let principalAfter = principalBefore;
     if (isApproved) {
-      const updated = await applyPrincipalChange(investment, numericAmount, session);
+      const updated = await applyPrincipalChange(
+        investment,
+        numericAmount,
+        session,
+        { asOf: approvedDate || new Date() },
+      );
       if (!updated) {
         throw new AppError("Failed to update mandate principal for this disbursement.", 500);
       }
@@ -221,6 +226,9 @@ export const createWithdrawal = catchAsync(async (req, res, next) => {
   );
 
   const client = await clientInfo(user);
+  const approvedAsOf = isApproved && hasApprovalDate(approvedDate)
+    ? new Date(approvedDate).toISOString().slice(0, 10)
+    : null;
   await logActivity({
     req,
     activity: "Disbursement Created",
@@ -228,7 +236,7 @@ export const createWithdrawal = catchAsync(async (req, res, next) => {
       client.license ? ` (${client.license})` : ""
     } against ${mandateRef(investment)}. Status: ${doc.status}${
       isApproved
-        ? `. ${ghs(numericAmount)} deducted; principal ${ghs(principalBefore)} → ${ghs(principalAfter)}.`
+        ? `. ${ghs(numericAmount)} deducted as of ${approvedAsOf}; principal ${ghs(principalBefore)} → ${ghs(principalAfter)}. Interest on the withdrawn amount stops at the approval date.`
         : " (awaiting approval, nothing deducted)."
     }`,
     target: client.doc || user,
@@ -236,7 +244,11 @@ export const createWithdrawal = catchAsync(async (req, res, next) => {
     entityType: "Disbursement",
     entityId: doc._id,
     amount: numericAmount,
-    metadata: { mandateId: String(investment._id), deducted: doc.deductedAmount },
+    metadata: {
+      mandateId: String(investment._id),
+      deducted: doc.deductedAmount,
+      approvalEffectiveDate: approvedAsOf,
+    },
   });
 
   res.status(201).json({
@@ -404,7 +416,9 @@ export const updateWithdrawal = catchAsync(async (req, res, next) => {
   const runUpdate = async (session = null) => {
     let principalAfter = principalBefore;
     if (delta !== 0 && investment) {
-      const updated = await applyPrincipalChange(investment, delta, session);
+      const updated = await applyPrincipalChange(investment, delta, session, {
+        asOf: nextApprovedDate || new Date(),
+      });
       principalAfter = updated.principal;
       if (delta < 0) {
         await healAccrualIfFullyReversed(investment._id, session);

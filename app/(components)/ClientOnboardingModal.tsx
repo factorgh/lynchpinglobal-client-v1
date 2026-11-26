@@ -9,6 +9,12 @@ import { toast } from "react-toastify";
 import { getPasswordError } from "@/lib/passwordPolicy";
 import { getTourKey, getTourSteps, TOUR_FINISHED_EVENT } from "@/lib/tour/tourSteps";
 import PasswordRequirements from "@/components/PasswordRequirements";
+import {
+  MANDATE_AGREEMENT_POINTS,
+  emptyMandateAgreementPoints,
+  allMandatePointsAccepted,
+  type MandateAgreementPoints,
+} from "@/lib/mandateAgreement";
 
 const isPageTourDone = (user: any, pathname: string | null) => {
   const path = pathname || "/landing";
@@ -33,9 +39,10 @@ export default function ClientOnboardingModal() {
   const [tourDone, setTourDone] = useState(false);
   const [currentStep, setCurrentStep] = useState<"terms" | "password">("terms");
 
-  // Step 1: Terms states
-  const [agreedTerms, setAgreedTerms] = useState(false);
-  const [completedOnboarding, setCompletedOnboarding] = useState(false);
+  // Step 1: Terms states — one checkbox per Mandate & Fiduciary point
+  const [agreementPoints, setAgreementPoints] = useState<MandateAgreementPoints>(
+    emptyMandateAgreementPoints,
+  );
   const [isSubmittingTerms, setIsSubmittingTerms] = useState(false);
 
   // Step 2: Credentials & Profile states
@@ -107,13 +114,14 @@ export default function ClientOnboardingModal() {
 
   // Handle Step 1 Submission: Accept Terms
   const handleAcceptTerms = async () => {
-    if (!agreedTerms || !completedOnboarding) {
-      toast.error("Please acknowledge both checkboxes to complete onboarding");
+    if (!allMandatePointsAccepted(agreementPoints)) {
+      toast.error("Please acknowledge all three Mandate & Fiduciary Agreement points");
       return;
     }
 
     try {
       setIsSubmittingTerms(true);
+      const acceptedAt = new Date().toISOString();
       const res = await fetch("/api/v1/users/updateMe", {
         method: "PATCH",
         headers: {
@@ -122,7 +130,8 @@ export default function ClientOnboardingModal() {
         },
         body: JSON.stringify({
           agreedToTerms: true,
-          agreedToTermsAt: new Date().toISOString(),
+          agreedToTermsAt: acceptedAt,
+          mandateAgreementPoints: agreementPoints,
         }),
       });
 
@@ -134,7 +143,8 @@ export default function ClientOnboardingModal() {
       const updatedUser = {
         ...user,
         agreedToTerms: true,
-        agreedToTermsAt: new Date().toISOString(),
+        agreedToTermsAt: acceptedAt,
+        mandateAgreementPoints: agreementPoints,
       };
       localStorage.setItem("user", JSON.stringify(updatedUser));
       setUser(updatedUser);
@@ -312,18 +322,14 @@ export default function ClientOnboardingModal() {
                 Lynchpin Global Mandate & Fiduciary Agreement
               </h4>
               <p>
-                As a registered client with active or prospective capital mandates, your portfolio is governed under Lynchpin Global institutional standards.
+                As a registered client with active or prospective capital mandates, your portfolio is governed under Lynchpin Global institutional standards. Please read and acknowledge each of the three points below.
               </p>
               <ul className="list-disc pl-4 space-y-1.5 text-slate-700 font-medium">
-                <li>
-                  <strong>Capital Protection:</strong> All capital deployment carries risk; Lynchpin seeks to protect mandate capital through due diligence, a focus on sectors with strong cash flows and transaction-specific security measures, without guaranteeing capital protection.
-                </li>
-                <li>
-                  <strong>Quarterly Compounding:</strong> Contractual earnings accrue daily and disburse according to designated quarterly mandate schedules (Q1, Q2, Q3, Q4).
-                </li>
-                <li>
-                  <strong>Disbursements:</strong> Principal adjustments and profit liquidations are processed upon formal request subject to contractual notice.
-                </li>
+                {MANDATE_AGREEMENT_POINTS.map((point) => (
+                  <li key={point.key}>
+                    <strong>{point.title}:</strong> {point.summary}
+                  </li>
+                ))}
                 <li>
                   <strong>Account & Access:</strong> Clients must maintain confidentiality of their access credentials and comply with KYC/AML protocols.
                 </li>
@@ -331,21 +337,21 @@ export default function ClientOnboardingModal() {
             </div>
 
             <div className="space-y-2.5 pt-2 border-t border-slate-100">
-              <Checkbox
-                checked={agreedTerms}
-                onChange={(e) => setAgreedTerms(e.target.checked)}
-                className="text-xs font-semibold text-slate-800"
-              >
-                I have read, understood, and accept the Lynchpin Global Mandate Terms & Conditions.
-              </Checkbox>
-
-              <Checkbox
-                checked={completedOnboarding}
-                onChange={(e) => setCompletedOnboarding(e.target.checked)}
-                className="text-xs font-semibold text-slate-800"
-              >
-                I confirm the completion of my initial onboarding verification process.
-              </Checkbox>
+              {MANDATE_AGREEMENT_POINTS.map((point) => (
+                <Checkbox
+                  key={point.key}
+                  checked={Boolean(agreementPoints[point.key])}
+                  onChange={(e) =>
+                    setAgreementPoints((prev) => ({
+                      ...prev,
+                      [point.key]: e.target.checked,
+                    }))
+                  }
+                  className="text-xs font-semibold text-slate-800 !items-start [&_.ant-checkbox]:mt-0.5"
+                >
+                  {point.checkboxLabel}
+                </Checkbox>
+              ))}
             </div>
 
             <div className="pt-4 flex justify-end">
@@ -353,7 +359,7 @@ export default function ClientOnboardingModal() {
                 type="primary"
                 onClick={handleAcceptTerms}
                 loading={isSubmittingTerms}
-                disabled={!agreedTerms || !completedOnboarding}
+                disabled={!allMandatePointsAccepted(agreementPoints)}
                 className="bg-emerald-600 hover:bg-emerald-500 rounded-xl px-5 py-2 font-bold text-xs shadow-sm disabled:opacity-50"
               >
                 {user?.mustChangePassword
