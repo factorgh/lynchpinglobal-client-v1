@@ -40,6 +40,7 @@ import {
 import {
   MANDATE_AGREEMENT_POINTS,
   allMandatePointsAccepted,
+  formatMandatePointDisplay,
 } from "@/lib/mandateAgreement";
 
 export default function ChangePasswordPage() {
@@ -459,22 +460,22 @@ export default function ChangePasswordPage() {
                   </div>
                 </div>
 
-                {/* Mandate & Fiduciary Agreement status */}
+                {/* Onboarding agreement status (Damon copy) */}
                 <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                        Mandate &amp; Fiduciary Agreement
+                        Onboarding Agreements
                       </h3>
                       <p className="text-[11px] text-slate-500 mt-1">
-                        Record of the three governance points you acknowledged during onboarding.
+                        Status of the three points acknowledged during onboarding.
                       </p>
                     </div>
                     {userInfo?.agreedToTerms ||
                     allMandatePointsAccepted(userInfo?.mandateAgreementPoints) ? (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200 shrink-0">
                         <CheckCircle2 className="w-3 h-3" />
-                        Accepted
+                        Complete
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
@@ -499,12 +500,9 @@ export default function ChangePasswordPage() {
                           ) : (
                             <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
                           )}
-                          <div className="min-w-0">
-                            <p className="font-semibold text-slate-800">{point.title}</p>
-                            <p className="text-[11px] text-slate-500 mt-0.5 leading-relaxed">
-                              {accepted ? "Acknowledged" : "Not yet acknowledged"}
-                            </p>
-                          </div>
+                          <p className="font-semibold text-slate-800 leading-relaxed">
+                            {formatMandatePointDisplay(point, accepted)}
+                          </p>
                         </li>
                       );
                     })}
@@ -512,7 +510,7 @@ export default function ChangePasswordPage() {
 
                   {userInfo?.agreedToTermsAt && (
                     <p className="text-[11px] text-slate-500">
-                      Accepted on{" "}
+                      Recorded on{" "}
                       <span className="font-semibold text-slate-700">
                         {new Date(userInfo.agreedToTermsAt).toLocaleString()}
                       </span>

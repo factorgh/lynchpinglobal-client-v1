@@ -20,6 +20,7 @@ import { formatPriceGHS } from "@/lib/helper";
 import {
   MANDATE_AGREEMENT_POINTS,
   allMandatePointsAccepted,
+  formatMandatePointDisplay,
 } from "@/lib/mandateAgreement";
 import {
   Search,
@@ -1191,16 +1192,16 @@ export default function ClientsPage() {
               </div>
             </div>
 
-            {/* Mandate & Fiduciary Agreement */}
+            {/* Onboarding agreements (Damon copy) */}
             <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                  Mandate &amp; Fiduciary Agreement
+                  Onboarding Agreements
                 </h4>
                 {selectedClient.agreedToTerms ||
                 allMandatePointsAccepted(selectedClient.mandateAgreementPoints) ? (
                   <Tag color="success" className="font-bold m-0">
-                    Accepted
+                    Complete
                   </Tag>
                 ) : (
                   <Tag color="warning" className="font-bold m-0">
@@ -1223,19 +1224,16 @@ export default function ClientsPage() {
                       ) : (
                         <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
                       )}
-                      <div>
-                        <p className="font-semibold text-slate-800">{point.title}</p>
-                        <p className="text-[11px] text-slate-500">
-                          {accepted ? "Acknowledged" : "Not acknowledged"}
-                        </p>
-                      </div>
+                      <p className="font-semibold text-slate-800 leading-relaxed">
+                        {formatMandatePointDisplay(point, accepted)}
+                      </p>
                     </li>
                   );
                 })}
               </ul>
               {selectedClient.agreedToTermsAt && (
                 <p className="text-[11px] text-slate-500">
-                  Accepted on{" "}
+                  Recorded on{" "}
                   <span className="font-semibold text-slate-700">
                     {moment(selectedClient.agreedToTermsAt).format("DD MMM YYYY, HH:mm")}
                   </span>

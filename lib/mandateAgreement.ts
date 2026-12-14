@@ -1,28 +1,29 @@
-/** The three Mandate & Fiduciary Agreement acknowledgements clients must accept. */
+/**
+ * The three onboarding acknowledgements (Damon / product copy).
+ * Checkbox labels are the exact acceptance statements; profileStatus is what
+ * shows on the account after acceptance.
+ */
 export const MANDATE_AGREEMENT_POINTS = [
   {
-    key: "capitalProtection",
-    title: "Capital Protection",
-    summary:
-      "All capital deployment carries risk; Lynchpin seeks to protect mandate capital through due diligence, a focus on sectors with strong cash flows and transaction-specific security measures, without guaranteeing capital protection.",
+    key: "fiduciaryAgreement",
+    title: "Lynchpin Global Mandate & Fiduciary Agreement",
     checkboxLabel:
-      "I understand Capital Protection: mandate capital is managed with due diligence and does not guarantee absolute capital protection.",
+      "I have read, understood and accept the Lynchpin Global Mandate & Fiduciary Agreement.",
+    profileStatus: "Agreed",
   },
   {
-    key: "quarterlyCompounding",
-    title: "Quarterly Compounding",
-    summary:
-      "Contractual earnings accrue daily and disburse according to designated quarterly mandate schedules (Q1, Q2, Q3, Q4).",
+    key: "termsAndConditions",
+    title: "Lynchpin Global Mandate Terms & Conditions",
     checkboxLabel:
-      "I understand Quarterly Compounding: contractual earnings accrue daily and follow the quarterly mandate schedule.",
+      "I have received, read, understood and accept the Lynchpin Global Mandate Terms & Conditions.",
+    profileStatus: "Agreed",
   },
   {
-    key: "disbursements",
-    title: "Disbursements",
-    summary:
-      "Principal adjustments and profit liquidations are processed upon formal request subject to contractual notice.",
+    key: "onboardingCompletion",
+    title: "Onboarding Completion",
     checkboxLabel:
-      "I understand Disbursements: principal and profit payouts require a formal request and are subject to contractual notice.",
+      "I confirm the completion of my initial onboarding process and submission of all required documentation.",
+    profileStatus: "Confirmed",
   },
 ] as const;
 
@@ -32,12 +33,21 @@ export type MandateAgreementPointKey =
 export type MandateAgreementPoints = Record<MandateAgreementPointKey, boolean>;
 
 export const emptyMandateAgreementPoints = (): MandateAgreementPoints => ({
-  capitalProtection: false,
-  quarterlyCompounding: false,
-  disbursements: false,
+  fiduciaryAgreement: false,
+  termsAndConditions: false,
+  onboardingCompletion: false,
 });
 
 export const allMandatePointsAccepted = (
   points?: Partial<MandateAgreementPoints> | null,
 ) =>
   MANDATE_AGREEMENT_POINTS.every((point) => Boolean(points?.[point.key]));
+
+/** Profile / admin line, e.g. "Lynchpin Global Mandate & Fiduciary Agreement (Agreed)" */
+export const formatMandatePointDisplay = (
+  point: (typeof MANDATE_AGREEMENT_POINTS)[number],
+  accepted: boolean,
+) =>
+  accepted
+    ? `${point.title} (${point.profileStatus})`
+    : `${point.title} (Pending)`;

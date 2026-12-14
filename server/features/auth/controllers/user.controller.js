@@ -80,18 +80,18 @@ export const updateMe = catchAsync(async (req, res, next) => {
   if (filteredBody.mandateAgreementPoints) {
     const points = filteredBody.mandateAgreementPoints;
     filteredBody.mandateAgreementPoints = {
-      capitalProtection: Boolean(points.capitalProtection),
-      quarterlyCompounding: Boolean(points.quarterlyCompounding),
-      disbursements: Boolean(points.disbursements),
+      fiduciaryAgreement: Boolean(points.fiduciaryAgreement),
+      termsAndConditions: Boolean(points.termsAndConditions),
+      onboardingCompletion: Boolean(points.onboardingCompletion),
     };
     const allAccepted =
-      filteredBody.mandateAgreementPoints.capitalProtection &&
-      filteredBody.mandateAgreementPoints.quarterlyCompounding &&
-      filteredBody.mandateAgreementPoints.disbursements;
+      filteredBody.mandateAgreementPoints.fiduciaryAgreement &&
+      filteredBody.mandateAgreementPoints.termsAndConditions &&
+      filteredBody.mandateAgreementPoints.onboardingCompletion;
     if (filteredBody.agreedToTerms === true && !allAccepted) {
       return next(
         new AppError(
-          "Please acknowledge all three Mandate & Fiduciary Agreement points.",
+          "Please acknowledge all three onboarding agreement points.",
           400,
         ),
       );

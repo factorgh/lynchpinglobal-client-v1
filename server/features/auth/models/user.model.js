@@ -119,11 +119,11 @@ const userSchema = new mongoose.Schema(
     agreedToTermsAt: {
       type: Date,
     },
-    // Per-point Mandate & Fiduciary Agreement acknowledgements.
+    // Per-point onboarding acknowledgements (fiduciary / T&Cs / onboarding complete).
     mandateAgreementPoints: {
-      capitalProtection: { type: Boolean, default: false },
-      quarterlyCompounding: { type: Boolean, default: false },
-      disbursements: { type: Boolean, default: false },
+      fiduciaryAgreement: { type: Boolean, default: false },
+      termsAndConditions: { type: Boolean, default: false },
+      onboardingCompletion: { type: Boolean, default: false },
     },
   },
   { timestamps: true },

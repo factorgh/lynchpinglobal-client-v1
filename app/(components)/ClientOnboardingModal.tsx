@@ -115,7 +115,7 @@ export default function ClientOnboardingModal() {
   // Handle Step 1 Submission: Accept Terms
   const handleAcceptTerms = async () => {
     if (!allMandatePointsAccepted(agreementPoints)) {
-      toast.error("Please acknowledge all three Mandate & Fiduciary Agreement points");
+      toast.error("Please acknowledge all three onboarding agreement points");
       return;
     }
 
@@ -322,14 +322,18 @@ export default function ClientOnboardingModal() {
                 Lynchpin Global Mandate & Fiduciary Agreement
               </h4>
               <p>
-                As a registered client with active or prospective capital mandates, your portfolio is governed under Lynchpin Global institutional standards. Please read and acknowledge each of the three points below.
+                As a registered client with active or prospective capital mandates, your portfolio is governed under Lynchpin Global institutional standards. Please read the agreement, then acknowledge each of the three points below.
               </p>
               <ul className="list-disc pl-4 space-y-1.5 text-slate-700 font-medium">
-                {MANDATE_AGREEMENT_POINTS.map((point) => (
-                  <li key={point.key}>
-                    <strong>{point.title}:</strong> {point.summary}
-                  </li>
-                ))}
+                <li>
+                  <strong>Capital Protection:</strong> All capital deployment carries risk; Lynchpin seeks to protect mandate capital through due diligence, a focus on sectors with strong cash flows and transaction-specific security measures, without guaranteeing capital protection.
+                </li>
+                <li>
+                  <strong>Quarterly Compounding:</strong> Contractual earnings accrue daily and disburse according to designated quarterly mandate schedules (Q1, Q2, Q3, Q4).
+                </li>
+                <li>
+                  <strong>Disbursements:</strong> Principal adjustments and profit liquidations are processed upon formal request subject to contractual notice.
+                </li>
                 <li>
                   <strong>Account & Access:</strong> Clients must maintain confidentiality of their access credentials and comply with KYC/AML protocols.
                 </li>
